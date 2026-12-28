@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Swift Package Manager & build artifacts
+.build/
+.swiftpm/
+dist/
+*.xcodeproj
+*.xcworkspace
+Package.resolved
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
