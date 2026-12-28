@@ -52,7 +52,7 @@ curl -fsSL https://raw.githubusercontent.com/spironatojr/TokenPulse/main/install
 
 ### Update
 
-Run the terminal command again, or download the new DMG and replace the app in **Applications**.
+Run the terminal command again, or download the new DMG and replace the app in **Applications**. If you use the DMG, quit Token Pulse first so the old version does not keep running.
 
 ### Uninstall
 
