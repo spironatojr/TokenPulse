@@ -23,6 +23,19 @@ cleanup() {
     rm -rf "$WORK"
 }
 
+# Quits every running copy, wherever it was opened from. Otherwise an old copy outside
+# $APP_DIR keeps running and hides the version that was just installed.
+quit_running_copies() {
+    local uid
+    uid="$(id -u)"
+    pkill -U "$uid" -x TokenPulse || return 0
+    for _ in 1 2 3 4 5 6 7 8 9 10; do
+        pgrep -U "$uid" -x TokenPulse >/dev/null || return 0
+        sleep 0.5
+    done
+    fail "Token Pulse is still running. Quit it and try again."
+}
+
 # Everything lives in main so an interrupted download never runs half a script.
 main() {
     [[ "$(uname -s)" == "Darwin" ]] || fail "Token Pulse only runs on macOS."
@@ -47,7 +60,7 @@ main() {
     rm -rf "$staged"
     ditto "$WORK/mnt/Token Pulse.app" "$staged"
     codesign --verify --deep --strict "$staged" || { rm -rf "$staged"; fail "the app signature is invalid."; }
-    pkill -f "^$APP/Contents/MacOS/TokenPulse" || true
+    quit_running_copies
     rm -rf "$APP"
     mv "$staged" "$APP"
 

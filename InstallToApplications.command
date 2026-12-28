@@ -8,6 +8,11 @@ if [[ ! -d "$APP_SRC" ]]; then
     exit 1
 fi
 
+# Quit any running copy first, or macOS would keep showing the old version.
+if pkill -U "$(id -u)" -x TokenPulse; then
+    sleep 2
+fi
+
 echo "==> Copying Token Pulse.app to /Applications..."
 rm -rf "/Applications/TokenPulse.app" "/Applications/Token Pulse.app"
 cp -R "$APP_SRC" "/Applications/Token Pulse.app"
