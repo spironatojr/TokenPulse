@@ -427,6 +427,15 @@ struct SettingsView: View {
                 viewModel.updateSettings { $0.showInlinePercentages = newValue }
             }
 
+            SettingsToggleRow(
+                title: l10n.checkUpdatesTitle,
+                subtitle: l10n.checkUpdatesSubtitle,
+                isOn: viewModel.settings.checkForUpdates,
+                style: style
+            ) { newValue in
+                viewModel.setCheckForUpdates(newValue)
+            }
+
             // Refresh interval selector
             VStack(alignment: .leading, spacing: 6) {
                 Text(l10n.refreshIntervalTitle)

@@ -253,6 +253,14 @@ public struct L10n: Sendable {
     public var refreshIntervalTitle: String { isPortuguese ? "Intervalo de atualização" : "Background refresh interval" }
     public var alarmThresholdTitle: String { isPortuguese ? "Limite de alerta na barra" : "Bar alarm threshold" }
     public var terminalLauncherTitle: String { isPortuguese ? "Terminal preferido" : "Terminal launcher" }
+    public var checkUpdatesTitle: String { isPortuguese ? "Avisar sobre novas versões" : "Notify about new versions" }
+    public var checkUpdatesSubtitle: String {
+        isPortuguese ? "Consulta o GitHub uma vez por dia" : "Checks GitHub once a day"
+    }
+    public func updateAvailable(_ version: String) -> String {
+        isPortuguese ? "Nova versão: \(version)" : "New version: \(version)"
+    }
+    public var updateDownload: String { isPortuguese ? "Baixar" : "Download" }
     public var stateDirButton: String { isPortuguese ? "Pasta Dados" : "State Dir" }
     public var quitAppButton: String { isPortuguese ? "Sair" : "Quit App" }
 

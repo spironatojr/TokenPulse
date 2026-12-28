@@ -17,6 +17,7 @@ Token Pulse is a small native app that shows how much of your AI coding limits y
 - **Token breakdown** by day and by model, including input, output, and cache.
 - **11 themes:** Tokyo Night, Catppuccin, Ristretto, Gruvbox, Nord, Everforest, Kanagawa, Matte Black, Catppuccin Latte, Rosé Pine Dawn, and Flexoki Light.
 - **One-key launch:** open your default agent in Ghostty, Terminal, or iTerm from anywhere.
+- **Update notice** when a new version is out.
 - **Command line tool** for checking usage without leaving the terminal.
 - **English and Brazilian Portuguese**, following your macOS language.
 
@@ -93,6 +94,8 @@ Token Pulse gets limits through each agent's command line tool or its provider's
 | Codex | `codex app-server`, with the ChatGPT usage endpoint as a fallback | `~/.codex/sessions` |
 
 Results are cached in `~/.local/state/tokenpulse`.
+
+Once a day, the app also asks GitHub for the latest release so it can tell you about new versions. You can turn this off in **Settings**.
 
 ## Build from source
 

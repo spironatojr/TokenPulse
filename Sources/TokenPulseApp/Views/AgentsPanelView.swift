@@ -100,6 +100,17 @@ struct AgentsPanelView: View {
                 switch viewModel.activePage {
                 case .index:
                     VStack(alignment: .leading, spacing: PulseStyle.panelGap) {
+                        if let version = viewModel.availableUpdate {
+                            UpdateBanner(
+                                text: l10n.updateAvailable(version),
+                                actionTitle: l10n.updateDownload,
+                                style: style
+                            ) {
+                                viewModel.openDownloadPage()
+                                onClose()
+                            }
+                        }
+
                         ForEach(Array(viewModel.records.enumerated()), id: \.element.id) { idx, record in
                             ProviderSectionView(
                                 record: record,

@@ -205,6 +205,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
     public var togglePanelHotKey: HotKeyBinding
     public var launchDefaultAgentHotKey: HotKeyBinding
     public var language: AppLanguage
+    public var checkForUpdates: Bool
+    /// Unix time of the last successful update check, and the version it found.
+    public var lastUpdateCheckAt: Double
+    public var latestKnownVersion: String
 
     public init(
         themeId: String = "tokyo-night",
@@ -218,7 +222,10 @@ public struct AppSettings: Codable, Equatable, Sendable {
         useClaudeKeychain: Bool = false,
         togglePanelHotKey: HotKeyBinding = .defaultTogglePanel,
         launchDefaultAgentHotKey: HotKeyBinding = .defaultLaunchAgent,
-        language: AppLanguage = .system
+        language: AppLanguage = .system,
+        checkForUpdates: Bool = true,
+        lastUpdateCheckAt: Double = 0,
+        latestKnownVersion: String = ""
     ) {
         self.themeId = themeId
         self.providerOrder = providerOrder
@@ -232,6 +239,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.togglePanelHotKey = togglePanelHotKey
         self.launchDefaultAgentHotKey = launchDefaultAgentHotKey
         self.language = language
+        self.checkForUpdates = checkForUpdates
+        self.lastUpdateCheckAt = lastUpdateCheckAt
+        self.latestKnownVersion = latestKnownVersion
     }
 
     public init(from decoder: Decoder) throws {
@@ -248,6 +258,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.togglePanelHotKey = try c.decodeIfPresent(HotKeyBinding.self, forKey: .togglePanelHotKey) ?? .defaultTogglePanel
         self.launchDefaultAgentHotKey = try c.decodeIfPresent(HotKeyBinding.self, forKey: .launchDefaultAgentHotKey) ?? .defaultLaunchAgent
         self.language = try c.decodeIfPresent(AppLanguage.self, forKey: .language) ?? .system
+        self.checkForUpdates = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdates) ?? true
+        self.lastUpdateCheckAt = try c.decodeIfPresent(Double.self, forKey: .lastUpdateCheckAt) ?? 0
+        self.latestKnownVersion = try c.decodeIfPresent(String.self, forKey: .latestKnownVersion) ?? ""
     }
 }
 

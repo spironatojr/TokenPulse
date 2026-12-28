@@ -107,6 +107,42 @@ struct PanelActionButton: View {
     }
 }
 
+/// Clickable strip shown above the agents when a newer release is available.
+struct UpdateBanner: View {
+    let text: String
+    let actionTitle: String
+    let style: PulseStyle
+    let action: () -> Void
+
+    @State private var isHovered = false
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: 8) {
+                Image(systemName: "arrow.down.circle.fill")
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(style.accent)
+                Text(text)
+                    .font(PulseStyle.fontBodySmall)
+                    .foregroundColor(style.foreground)
+                    .lineLimit(1)
+                Spacer(minLength: 8)
+                Text(actionTitle)
+                    .font(PulseStyle.fontBodySmall)
+                    .foregroundColor(style.accent)
+                    .underline(isHovered)
+            }
+            .padding(.horizontal, 10)
+            .padding(.vertical, 8)
+            .background(isHovered ? style.tileHoverFill : style.tileFill)
+            .overlay(Rectangle().strokeBorder(style.accent, lineWidth: 1))
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .onHover { isHovered = $0 }
+    }
+}
+
 /// Pill-rounded quota progress track, with 160ms animation,
 /// urgent red alarm state at >= 90%, and optional vertical ticks for model-scoped allowances.
 struct QuotaMeter: View {

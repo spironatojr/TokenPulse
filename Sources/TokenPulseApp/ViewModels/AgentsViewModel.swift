@@ -34,6 +34,7 @@ final class AgentsViewModel: ObservableObject {
     private var clockTimer: Timer?
     private var phraseTimer: Timer?
     private var retryTask: Task<Void, Never>?
+    private var lastUpdateAttempt: Date? = nil
 
     var theme: PulseTheme {
         PulseTheme.theme(id: settings.themeId)
@@ -72,6 +73,13 @@ final class AgentsViewModel: ObservableObject {
         case .settings:
             return l10n.settingsMeta
         }
+    }
+
+    /// Newer published version, or nil when up to date or when the user turned the notice off.
+    var availableUpdate: String? {
+        guard settings.checkForUpdates,
+              UpdateChecker.isNewer(settings.latestKnownVersion, than: TokenPulseVersion.current) else { return nil }
+        return settings.latestKnownVersion
     }
 
     var isAnyAlarming: Bool {
@@ -150,6 +158,30 @@ final class AgentsViewModel: ObservableObject {
         updateShownPhrase()
         scheduleRetryIfAdvised()
         startBackgroundRefreshTimer()
+        await checkForUpdatesIfDue()
+    }
+
+    /// Checks at most once a day, and waits an hour before retrying after a failure.
+    private func checkForUpdatesIfDue() async {
+        guard settings.checkForUpdates, UpdateChecker.isDue(lastCheckedAt: settings.lastUpdateCheckAt) else { return }
+        if let last = lastUpdateAttempt, Date().timeIntervalSince(last) < 3600 { return }
+        lastUpdateAttempt = Date()
+        let latest = await Task.detached(priority: .utility) { UpdateChecker.fetchLatestVersion() }.value
+        guard let latest else { return }
+        settings.latestKnownVersion = latest
+        settings.lastUpdateCheckAt = Date().timeIntervalSince1970
+        stateStore.saveSettings(settings)
+    }
+
+    func setCheckForUpdates(_ enabled: Bool) {
+        updateSettings { $0.checkForUpdates = enabled }
+        if enabled {
+            Task { [weak self] in await self?.checkForUpdatesIfDue() }
+        }
+    }
+
+    func openDownloadPage() {
+        NSWorkspace.shared.open(UpdateChecker.downloadPage)
     }
 
     func setTheme(_ id: String) {

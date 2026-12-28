@@ -418,4 +418,42 @@ struct TokenPulseCoreTests {
         #expect(abs(parsedAgy[0].percent - 0.0) < 0.0001)
         #expect(abs(parsedAgy[1].percent - 1.0) < 0.0001)
     }
+
+    @Test("Compares release versions numerically and ignores malformed tags")
+    func updateVersionComparison() {
+        #expect(UpdateChecker.isNewer("0.9.1", than: "0.9.0"))
+        #expect(UpdateChecker.isNewer("v0.10.0", than: "0.9.9"))
+        #expect(UpdateChecker.isNewer("1.0.0", than: "0.99.99"))
+        #expect(!UpdateChecker.isNewer("0.9.1", than: "0.9.1"))
+        #expect(!UpdateChecker.isNewer("0.9.0", than: "0.9.1"))
+        for bad in ["", "v", "1.0", "1.0.0-beta", "1..0", "1.0.0.1", "-1.0.0", "latest"] {
+            #expect(!UpdateChecker.isNewer(bad, than: "0.0.1"), "accepted \(bad)")
+        }
+    }
+
+    @Test("Reads the version from a GitHub release and rejects other payloads")
+    func updateReleaseParsing() {
+        #expect(UpdateChecker.latestVersion(from: Data(#"{"tag_name":"v0.9.1","draft":false}"#.utf8)) == "0.9.1")
+        #expect(UpdateChecker.latestVersion(from: Data(#"{"message":"Not Found"}"#.utf8)) == nil)
+        #expect(UpdateChecker.latestVersion(from: Data("<html>".utf8)) == nil)
+    }
+
+    @Test("Checks for updates at most once a day")
+    func updateCheckSchedule() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        #expect(UpdateChecker.isDue(lastCheckedAt: 0, now: now))
+        #expect(!UpdateChecker.isDue(lastCheckedAt: 1_800_000_000 - 3600, now: now))
+        #expect(UpdateChecker.isDue(lastCheckedAt: 1_800_000_000 - 86_400, now: now))
+        #expect(UpdateChecker.isDue(lastCheckedAt: 1_800_000_000 + 3600, now: now))
+    }
+
+    @Test("Settings saved by 0.9.0 keep their values and enable update checks")
+    func settingsFromOlderVersion() throws {
+        let old = Data(#"{"themeId":"gruvbox","alarmThresholdPercent":80}"#.utf8)
+        let decoded = try JSONDecoder().decode(AppSettings.self, from: old)
+        #expect(decoded.themeId == "gruvbox")
+        #expect(decoded.alarmThresholdPercent == 80)
+        #expect(decoded.checkForUpdates)
+        #expect(decoded.latestKnownVersion.isEmpty)
+    }
 }

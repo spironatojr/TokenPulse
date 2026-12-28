@@ -523,6 +523,10 @@ enum PreviewRenderer {
         saveSnapshot(name: "panel-rose-pine-dawn", page: .index, themeId: "rose-pine")
         saveSnapshot(name: "panel-pt-br", page: .index, lang: .ptBR)
 
+        vm.settings.latestKnownVersion = "99.0.0"
+        saveSnapshot(name: "panel-update", page: .index)
+        vm.settings.latestKnownVersion = ""
+
         // Also render a signed-out state preview (1 signed-in + 2 signed-out providers)
         let savedRecords = vm.records
         vm.records = savedRecords.map { rec in

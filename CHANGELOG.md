@@ -4,6 +4,14 @@ All notable changes to **Token Pulse** are documented in this file.
 
 This project follows [Semantic Versioning](https://semver.org/) (`MAJOR.MINOR.PATCH`).
 
+## [0.9.1] - 2026-12-28
+
+### Added
+- Notice in the panel when a new version is available, with a link to the download. The app checks GitHub once a day, and you can turn this off in Settings.
+
+### Fixed
+- The installers now quit every running copy of Token Pulse, so an old version no longer stays open after an update.
+
 ## [0.9.0] - 2026-12-28
 
 First public release.
