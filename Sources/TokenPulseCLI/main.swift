@@ -13,6 +13,16 @@ struct TokenPulseCLI {
         let coordinator = UsageCoordinator()
         let settings = coordinator.stateStore.loadSettings()
 
+        func collect() async -> [UsageRecord] {
+            settings.visibleRecords(from: await coordinator.refreshAll(
+                force: force,
+                limitsOnly: limitsOnly,
+                order: settings.providerOrder,
+                allowClaudeKeychain: allowKeychain || settings.useClaudeKeychain,
+                excluding: settings.removedProviders
+            ))
+        }
+
         switch command {
         case "help", "-h", "--help":
             printHelp()
@@ -27,7 +37,7 @@ struct TokenPulseCLI {
             }
 
         case "json":
-            let records = await coordinator.refreshAll(force: force, limitsOnly: limitsOnly, order: settings.providerOrder, allowClaudeKeychain: allowKeychain || settings.useClaudeKeychain)
+            let records = await collect()
             let encoder = JSONEncoder()
             encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
             if let data = try? encoder.encode(records), let text = String(data: data, encoding: .utf8) {
@@ -35,7 +45,7 @@ struct TokenPulseCLI {
             }
 
         case "usage-update", "update", "refresh":
-            let records = await coordinator.refreshAll(force: force, limitsOnly: limitsOnly, order: settings.providerOrder, allowClaudeKeychain: allowKeychain || settings.useClaudeKeychain)
+            let records = await collect()
             for rec in records {
                 let winSummary = rec.displayWindows().map { w in
                     "\(w.title)=\(Int(round(w.percent * 100)))%"
@@ -45,7 +55,7 @@ struct TokenPulseCLI {
             }
 
         case "status":
-            let records = await coordinator.refreshAll(force: force, limitsOnly: limitsOnly, order: settings.providerOrder, allowClaudeKeychain: allowKeychain || settings.useClaudeKeychain)
+            let records = await collect()
             printStatusTable(records: records, l10n: L10n(preference: settings.language))
 
         default:
@@ -92,7 +102,7 @@ struct TokenPulseCLI {
 
     static func printHelp() {
         print("""
-        tokenpulse-cli — Monitor Claude Code, Antigravity & Codex usage
+        tokenpulse-cli — Monitor Claude Code, Antigravity, Codex, Grok & Kimi usage
 
         Usage:
           tokenpulse-cli status [--force]          Show formatted consumption & rate limits

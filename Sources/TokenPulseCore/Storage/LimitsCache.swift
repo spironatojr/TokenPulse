@@ -209,10 +209,16 @@ public struct AppSettings: Codable, Equatable, Sendable {
     /// Unix time of the last successful update check, and the version it found.
     public var lastUpdateCheckAt: Double
     public var latestKnownVersion: String
+    /// Listed even without usage on this Mac.
+    public var addedProviders: [String]
+    /// Taken off the panel by the user, and not collected.
+    public var removedProviders: [String]
+
+    static let originalProviders = [ProviderID.claude.rawValue, ProviderID.agy.rawValue, ProviderID.codex.rawValue]
 
     public init(
         themeId: String = "tokyo-night",
-        providerOrder: [String] = [ProviderID.claude.rawValue, ProviderID.agy.rawValue, ProviderID.codex.rawValue],
+        providerOrder: [String] = ProviderID.allCases.map(\.rawValue),
         defaultProviderId: String = ProviderID.claude.rawValue,
         refreshIntervalSeconds: Int = 900,
         showMenuBarPercentages: Bool = false,
@@ -225,7 +231,9 @@ public struct AppSettings: Codable, Equatable, Sendable {
         language: AppLanguage = .system,
         checkForUpdates: Bool = true,
         lastUpdateCheckAt: Double = 0,
-        latestKnownVersion: String = ""
+        latestKnownVersion: String = "",
+        addedProviders: [String] = [],
+        removedProviders: [String] = []
     ) {
         self.themeId = themeId
         self.providerOrder = providerOrder
@@ -242,12 +250,14 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.checkForUpdates = checkForUpdates
         self.lastUpdateCheckAt = lastUpdateCheckAt
         self.latestKnownVersion = latestKnownVersion
+        self.addedProviders = addedProviders
+        self.removedProviders = removedProviders
     }
 
     public init(from decoder: Decoder) throws {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         self.themeId = try c.decodeIfPresent(String.self, forKey: .themeId) ?? "tokyo-night"
-        self.providerOrder = try c.decodeIfPresent([String].self, forKey: .providerOrder) ?? [ProviderID.claude.rawValue, ProviderID.agy.rawValue, ProviderID.codex.rawValue]
+        self.providerOrder = try c.decodeIfPresent([String].self, forKey: .providerOrder) ?? ProviderID.allCases.map(\.rawValue)
         self.defaultProviderId = try c.decodeIfPresent(String.self, forKey: .defaultProviderId) ?? ProviderID.claude.rawValue
         self.refreshIntervalSeconds = max(60, try c.decodeIfPresent(Int.self, forKey: .refreshIntervalSeconds) ?? 900)
         self.showMenuBarPercentages = try c.decodeIfPresent(Bool.self, forKey: .showMenuBarPercentages) ?? false
@@ -261,6 +271,29 @@ public struct AppSettings: Codable, Equatable, Sendable {
         self.checkForUpdates = try c.decodeIfPresent(Bool.self, forKey: .checkForUpdates) ?? true
         self.lastUpdateCheckAt = try c.decodeIfPresent(Double.self, forKey: .lastUpdateCheckAt) ?? 0
         self.latestKnownVersion = try c.decodeIfPresent(String.self, forKey: .latestKnownVersion) ?? ""
+        // Settings from before 0.10.0 always listed these three.
+        self.addedProviders = try c.decodeIfPresent([String].self, forKey: .addedProviders) ?? Self.originalProviders
+        self.removedProviders = try c.decodeIfPresent([String].self, forKey: .removedProviders) ?? []
+    }
+
+    public mutating func addProvider(_ id: String) {
+        removedProviders.removeAll { $0 == id }
+        if !addedProviders.contains(id) { addedProviders.append(id) }
+    }
+
+    public mutating func removeProvider(_ id: String) {
+        addedProviders.removeAll { $0 == id }
+        if !removedProviders.contains(id) { removedProviders.append(id) }
+    }
+
+    public func visibleRecords(from records: [UsageRecord]) -> [UsageRecord] {
+        records.filter { !removedProviders.contains($0.id) && (addedProviders.contains($0.id) || $0.isInUse) }
+    }
+
+    /// The chosen default agent, or the first listed one when that is not on the panel.
+    public func effectiveDefaultProviderId(among visible: [UsageRecord]) -> String {
+        if visible.contains(where: { $0.id == defaultProviderId }) { return defaultProviderId }
+        return visible.first?.id ?? defaultProviderId
     }
 }
 
@@ -295,6 +328,15 @@ public final class StateStore: Sendable {
     }
 
     public func loadSettings() -> AppSettings {
+        guard FileManager.default.fileExists(atPath: settingsURL.path) else {
+            // Saved right away: the usage records written next would look like an older version's.
+            var fresh = AppSettings()
+            if AppSettings.originalProviders.contains(where: { readRecord(id: $0) != nil }) {
+                fresh.addedProviders = AppSettings.originalProviders
+            }
+            saveSettings(fresh)
+            return fresh
+        }
         guard let data = try? Data(contentsOf: settingsURL),
               let decoded = try? JSONDecoder().decode(AppSettings.self, from: data) else {
             return AppSettings()

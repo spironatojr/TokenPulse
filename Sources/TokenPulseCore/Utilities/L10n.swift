@@ -188,6 +188,58 @@ public struct L10n: Sendable {
         isPortuguese ? "Execute `\(command)` para autenticar" : "Run `\(command)` to authenticate"
     }
 
+    // MARK: - Adding Agents
+
+    public var heroAdd: String { isPortuguese ? "Adicionar agente" : "Add an agent" }
+    public var heroSetUp: String { isPortuguese ? "Escolha um agente" : "Choose an agent" }
+    public var addMeta: String { isPortuguese ? "CONECTE SUA CONTA" : "CONNECT YOUR ACCOUNT" }
+    public var tipAdd: String { isPortuguese ? "Adicionar agente" : "Add an agent" }
+    public var lookingForAccounts: String {
+        isPortuguese ? "Procurando contas neste Mac…" : "Looking for accounts on this Mac…"
+    }
+    public var addHint: String {
+        isPortuguese
+            ? "Se você já entrou na conta, o agente aparece na hora. Se não, o Terminal abre para você entrar."
+            : "If you are already signed in, the agent shows up right away. If not, Terminal opens so you can sign in."
+    }
+    public var alreadyListed: String { isPortuguese ? "Já está na lista" : "Already listed" }
+
+    public func notInstalled(name: String, command: String) -> String {
+        isPortuguese
+            ? "O \(name) não foi encontrado neste Mac. O botão Instalar abre o Terminal com o comando oficial abaixo e, em seguida, `\(command)`."
+            : "\(name) was not found on this Mac. Install opens Terminal with the official command below, then `\(command)`."
+    }
+    public var installInTerminal: String { isPortuguese ? "Instalar" : "Install" }
+    public var copyCommand: String { isPortuguese ? "Copiar comando" : "Copy command" }
+    public var commandCopied: String { isPortuguese ? "Copiado" : "Copied" }
+    public var alreadyInstalled: String { isPortuguese ? "Já instalei, só entrar" : "Already installed, just sign in" }
+    public var chooseAnother: String { isPortuguese ? "Escolher outro" : "Choose another" }
+
+    public var removeFromList: String { isPortuguese ? "Remover da lista" : "Remove from list" }
+    public var tipRemoveFromList: String {
+        isPortuguese ? "Só tira do painel. Sua conta continua conectada na CLI." : "Only takes it off the panel. The CLI stays signed in."
+    }
+
+    /// Translates the notes the Grok and Kimi collectors write in English.
+    public func providerNote(_ text: String) -> String {
+        guard isPortuguese else { return text }
+        if text == "Limits paused" { return "Limites pausados" }
+        for name in [ProviderID.grok.displayName, ProviderID.kimi.displayName] {
+            switch text {
+            case "Open \(name) to update the limits. You don't need to sign in again.":
+                return "Abra o \(name) para atualizar os limites. Não precisa entrar de novo."
+            case "Couldn't reach \(name). Retrying shortly.":
+                return "Sem resposta do \(name). Nova tentativa em instantes."
+            case "\(name) limits unavailable":
+                return "Limites do \(name) indisponíveis"
+            case "\(name) usage service answered without limits.":
+                return "O serviço do \(name) respondeu sem limites."
+            default: continue
+            }
+        }
+        return text
+    }
+
     // MARK: - Bottom Quick Actions
 
     public var makeSomethingCool: String { isPortuguese ? "Faça algo legal" : "Make something cool" }
@@ -244,7 +296,7 @@ public struct L10n: Sendable {
 
     public var showMenuBarPctTitle: String { isPortuguese ? "Mostrar % na barra superior" : "Show % in menu bar" }
     public var showMenuBarPctSubtitle: String {
-        isPortuguese ? "Exibe percentuais C / A / X ao lado do robô" : "Displays compact C / A / X percentages beside robot"
+        isPortuguese ? "Exibe o percentual de cada agente ao lado do robô" : "Shows each agent's percentage beside the robot"
     }
     public var inlinePctTitle: String { isPortuguese ? "% ao lado da contagem" : "Inline % on meter rows" }
     public var inlinePctSubtitle: String {

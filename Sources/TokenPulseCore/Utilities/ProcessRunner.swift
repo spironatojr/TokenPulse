@@ -47,6 +47,18 @@ public enum ProcessRunner {
         return nil
     }
 
+    /// Whether a CLI is on this Mac. Apps don't get the shell's PATH, so this also looks where
+    /// the vendors' installers and the common Node managers put commands.
+    public static func isInstalled(_ name: String, home: String = PulsePaths.homeDirectory.path) -> Bool {
+        if findExecutable(named: name) != nil { return true }
+        let fm = FileManager.default
+        var folders = [".local/bin", ".grok/bin", ".kimi-code/bin", ".npm-global/bin", ".bun/bin", ".volta/bin", ".local/share/mise/shims", ".asdf/shims"]
+            .map { "\(home)/\($0)" }
+        let nvm = "\(home)/.nvm/versions/node"
+        folders += ((try? fm.contentsOfDirectory(atPath: nvm)) ?? []).map { "\(nvm)/\($0)/bin" }
+        return folders.contains { fm.isExecutableFile(atPath: "\($0)/\(name)") }
+    }
+
     public static func run(
         executable: String,
         arguments: [String],

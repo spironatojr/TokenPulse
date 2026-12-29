@@ -14,10 +14,19 @@ struct AgentsPanelView: View {
 
     var body: some View {
         let style = viewModel.style
-        let needsScroll = (viewModel.activePage != .index)
+        let needsScroll = (viewModel.activePage != .index && viewModel.activePage != .add)
+        // Four or more agents can be taller than the panel's limit; only then does the list scroll.
+        let mayOverflow = !needsScroll && viewModel.records.count > 3
 
         Group {
-            if needsScroll {
+            if mayOverflow {
+                ViewThatFits(in: .vertical) {
+                    panelBody(style: style)
+                    ScrollView(.vertical, showsIndicators: false) {
+                        panelBody(style: style)
+                    }
+                }
+            } else if needsScroll {
                 ScrollView(.vertical, showsIndicators: false) {
                     panelBody(style: style)
                 }
@@ -27,7 +36,7 @@ struct AgentsPanelView: View {
             }
         }
         .frame(width: PulseStyle.panelWidth)
-        .fixedSize(horizontal: true, vertical: !needsScroll)
+        .fixedSize(horizontal: true, vertical: !needsScroll && !mayOverflow)
         .background(style.background)
         .overlay(
             Rectangle()
@@ -67,13 +76,31 @@ struct AgentsPanelView: View {
 
                     HStack(spacing: 6) {
                         if viewModel.activePage == .index {
-                            PanelHeroButton(
-                                systemName: "doc.text",
-                                tooltip: l10n.tipBreakdown,
-                                style: style,
-                                isActive: false
-                            ) {
-                                viewModel.openBreakdown(for: nil)
+                            if viewModel.isBlankSlate {
+                                PanelHeroButton(
+                                    systemName: "slider.horizontal.3",
+                                    tooltip: l10n.tileSettings,
+                                    style: style
+                                ) {
+                                    viewModel.activePage = .settings
+                                }
+                            } else {
+                                PanelHeroButton(
+                                    systemName: "plus",
+                                    tooltip: l10n.tipAdd,
+                                    style: style
+                                ) {
+                                    viewModel.activePage = .add
+                                }
+
+                                PanelHeroButton(
+                                    systemName: "doc.text",
+                                    tooltip: l10n.tipBreakdown,
+                                    style: style,
+                                    isActive: false
+                                ) {
+                                    viewModel.openBreakdown(for: nil)
+                                }
                             }
 
                             PanelHeroButton(
@@ -98,6 +125,18 @@ struct AgentsPanelView: View {
 
                 // ---------- Active Page Content ----------
                 switch viewModel.activePage {
+                case .add:
+                    AddProviderView(viewModel: viewModel, style: style, onClose: onClose)
+
+                case .index where viewModel.isBlankSlate:
+                    if viewModel.hasLoaded {
+                        AddProviderView(viewModel: viewModel, style: style, onClose: onClose)
+                    } else {
+                        Text(l10n.lookingForAccounts)
+                            .font(PulseStyle.fontBodySmall)
+                            .foregroundColor(style.dim)
+                    }
+
                 case .index:
                     VStack(alignment: .leading, spacing: PulseStyle.panelGap) {
                         if let version = viewModel.availableUpdate {
@@ -116,7 +155,7 @@ struct AgentsPanelView: View {
                                 record: record,
                                 index: idx,
                                 totalCount: viewModel.records.count,
-                                isDefault: viewModel.settings.defaultProviderId == record.id,
+                                isDefault: viewModel.defaultProviderId == record.id,
                                 launchHotKeyLabel: viewModel.settings.launchDefaultAgentHotKey.enabled ? viewModel.settings.launchDefaultAgentHotKey.displayString : "",
                                 isExpanded: viewModel.expandedProviderId == record.id,
                                 isHighlighted: viewModel.highlightedIndex == idx,
@@ -131,12 +170,12 @@ struct AgentsPanelView: View {
                                     onClose()
                                 },
                                 onSignIn: {
-                                    viewModel.launchProviderTerminal(record, customCommand: record.providerID?.loginCommand)
-                                    onClose()
+                                    if let provider = record.providerID, viewModel.add(provider) { onClose() }
                                 },
                                 onEnableKeychain: {
                                     viewModel.activePage = .settings
                                 },
+                                onRemove: { viewModel.remove(record.id) },
                                 onToggleExpand: { viewModel.toggleExpanded(record.id) },
                                 onMoveUp: { viewModel.moveProvider(id: record.id, delta: -1) },
                                 onMoveDown: { viewModel.moveProvider(id: record.id, delta: 1) }

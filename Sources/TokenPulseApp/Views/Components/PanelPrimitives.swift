@@ -400,6 +400,7 @@ struct QuickActionTile: View {
             HStack(spacing: 8) {
                 Image(systemName: systemName)
                     .font(.system(size: 14, weight: .semibold))
+                    .frame(height: 16)
                     .foregroundColor(style.accent)
                 Text(title)
                     .font(PulseStyle.fontBodyBold)

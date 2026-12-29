@@ -1,7 +1,7 @@
 <h1 align="center">Token Pulse</h1>
 
 <p align="center">
-  Your Claude Code, Antigravity, and Codex limits, right in the macOS menu bar.
+  Your Claude Code, Codex, Antigravity, Grok, and Kimi limits, right in the macOS menu bar.
 </p>
 
 <p align="center">
@@ -13,6 +13,7 @@ Token Pulse is a small native app that shows how much of your AI coding limits y
 ## Features
 
 - **Session and weekly meters** for each agent, with reset countdowns and markers for model-specific limits.
+- **Add only what you use:** click **+** to connect Claude Code, Codex, Antigravity, Grok, or Kimi Code.
 - **Limit alerts:** the menu bar icon turns red when any limit reaches 80%, 90%, or 95%. You choose the threshold.
 - **Token breakdown** by day and by model, including input, output, and cache.
 - **11 themes:** Tokyo Night, Catppuccin, Ristretto, Gruvbox, Nord, Everforest, Kanagawa, Matte Black, Catppuccin Latte, Rosé Pine Dawn, and Flexoki Light.
@@ -23,9 +24,9 @@ Token Pulse is a small native app that shows how much of your AI coding limits y
 
 ## Screenshots
 
-| Breakdown | Themes | Settings |
+| Breakdown | Add an agent | Settings |
 |:---:|:---:|:---:|
-| <img src="docs/screenshots/breakdown.png" width="260" alt="Tokens by day and by model"> | <img src="docs/screenshots/themes.png" width="260" alt="Theme picker"> | <img src="docs/screenshots/settings.png" width="260" alt="Settings"> |
+| <img src="docs/screenshots/breakdown.png" width="260" alt="Tokens by day and by model"> | <img src="docs/screenshots/add.png" width="260" alt="Page for adding an agent"> | <img src="docs/screenshots/settings.png" width="260" alt="Settings"> |
 
 | Catppuccin | Gruvbox | Rosé Pine Dawn |
 |:---:|:---:|:---:|
@@ -35,7 +36,7 @@ Token Pulse is a small native app that shows how much of your AI coding limits y
 
 ## Install
 
-Requires **macOS 14 (Sonoma) or later**, on Intel or Apple Silicon. You also need at least one of the supported agents installed and signed in.
+Requires **macOS 14 (Sonoma) or later**, on Intel or Apple Silicon. You also need an account with at least one of the supported agents.
 
 ### DMG
 
@@ -70,7 +71,7 @@ rm -rf "/Applications/Token Pulse.app" ~/.local/bin/tokenpulse-cli ~/.local/stat
 | `⌃⌥X` | Open or close the panel (global, configurable) |
 | `⌃⌥A` | Launch your default agent ★ in the terminal (global, configurable) |
 | `R` | Refresh |
-| `1`–`3` | Select an agent |
+| `1`–`5` | Select an agent |
 | `⌃↑` / `⌃↓` | Reorder agents |
 | `Esc` | Close the panel |
 
@@ -92,6 +93,10 @@ Token Pulse gets limits through each agent's command line tool or its provider's
 | Claude Code | `claude /usage` or the Anthropic usage endpoint | `~/.claude/projects` |
 | Antigravity | `agy -p /usage` | Local Antigravity history and conversations |
 | Codex | `codex app-server`, with the ChatGPT usage endpoint as a fallback | `~/.codex/sessions` |
+| Grok | The xAI billing endpoint the Grok CLI uses | `~/.grok/sessions` |
+| Kimi Code | The Kimi usage endpoint the Kimi CLI uses | `~/.kimi-code/sessions` |
+
+Token Pulse never renews or changes the Grok and Kimi sign-ins. When one lapses, the panel keeps the last limits until you open that agent again.
 
 Results are cached in `~/.local/state/tokenpulse`.
 
@@ -117,7 +122,7 @@ To regenerate the screenshots, run `"dist/Token Pulse.app/Contents/MacOS/TokenPu
 
 The panel design is based on the agents panel in [Omarchy](https://github.com/omacom/omarchy). See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
-Token Pulse is an independent project, not affiliated with Anthropic, Google, or OpenAI.
+Token Pulse is an independent project, not affiliated with Anthropic, Google, OpenAI, xAI, or Moonshot AI.
 
 ## License
 

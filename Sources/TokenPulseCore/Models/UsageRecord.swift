@@ -4,6 +4,8 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
     case claude = "claude"
     case agy = "agy"
     case codex = "codex"
+    case grok = "grok"
+    case kimi = "kimi"
 
     public var id: String { rawValue }
 
@@ -12,6 +14,8 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .claude: return "Claude"
         case .agy: return "Antigravity"
         case .codex: return "Codex"
+        case .grok: return "Grok"
+        case .kimi: return "Kimi"
         }
     }
 
@@ -20,6 +24,8 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .claude: return "claude"
         case .agy: return "agy"
         case .codex: return "codex"
+        case .grok: return "grok"
+        case .kimi: return "kimi"
         }
     }
 
@@ -28,7 +34,25 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .claude: return "claude auth login"
         case .agy: return "agy login"
         case .codex: return "codex login"
+        case .grok: return "grok login"
+        case .kimi: return "kimi login"
         }
+    }
+
+    /// Each vendor's own installer. Only runs in the user's terminal, after they confirm.
+    public var installCommand: String {
+        switch self {
+        case .claude: return "curl -fsSL https://claude.ai/install.sh | bash"
+        case .agy: return "curl -fsSL https://antigravity.google/cli/install.sh | bash"
+        case .codex: return "curl -fsSL https://chatgpt.com/codex/install.sh | sh"
+        case .grok: return "curl -fsSL https://x.ai/cli/install.sh | bash"
+        case .kimi: return "curl -fsSL https://code.kimi.com/kimi-code/install.sh | bash"
+        }
+    }
+
+    /// Installs and signs in. The installers' folders join PATH because the open shell doesn't have them yet.
+    public var installAndLoginCommand: String {
+        "export PATH=\"$HOME/.local/bin:$HOME/.grok/bin:$HOME/.kimi-code/bin:$PATH\"; \(installCommand) && \(loginCommand)"
     }
 
     public var defaultAuthHelp: String {
@@ -36,6 +60,8 @@ public enum ProviderID: String, CaseIterable, Codable, Sendable, Identifiable {
         case .claude: return "Run `claude auth login` to restore authoritative usage."
         case .agy: return "Run `agy login` to sign in."
         case .codex: return "Run `codex login` to authenticate."
+        case .grok: return "Run `grok login` to sign in."
+        case .kimi: return "Run `kimi login` to sign in."
         }
     }
 }
@@ -254,6 +280,17 @@ public struct UsageRecord: Codable, Equatable, Sendable, Identifiable {
     public var isSignedOut: Bool {
         usageStatusText == "Sign-in expired" || usageStatusText == "Waiting for auth"
     }
+
+    /// Whether this Mac has an account or history for the provider, not just its CLI.
+    public var isInUse: Bool {
+        guard ready else { return false }
+        return totalSessions > 0 || totalPrompts > 0 || !modelUsage.isEmpty
+            || !limits.isEmpty || !tierLabel.isEmpty || !accountName.isEmpty
+            || usageStatusText == "Limits paused"
+    }
+
+    /// Signed in, so adding it to the panel needs no terminal.
+    public var isConnected: Bool { isInUse && !isSignedOut }
 
     /// Attaches model-scoped windows
     /// ("Opus Weekly", "Claude/GPT Session") as tick markers onto matching base rows.

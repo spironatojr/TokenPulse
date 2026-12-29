@@ -26,6 +26,7 @@ struct ProviderSectionView: View {
     let onLaunchCLI: () -> Void
     let onSignIn: () -> Void
     let onEnableKeychain: () -> Void
+    let onRemove: () -> Void
     let onToggleExpand: () -> Void
     let onMoveUp: () -> Void
     let onMoveDown: () -> Void
@@ -34,6 +35,7 @@ struct ProviderSectionView: View {
     @State private var isPlanHovered = false
     @State private var isNoteHovered = false
     @State private var isSignInHovered = false
+    @State private var isRemoveHovered = false
 
     private var windows: [DisplayLimitWindow] {
         record.displayWindows(at: now)
@@ -47,7 +49,7 @@ struct ProviderSectionView: View {
     }
 
     private var usageNoteMessage: String {
-        record.authHelpText.isEmpty ? record.usageStatusText : record.authHelpText
+        l10n.providerNote(record.authHelpText.isEmpty ? record.usageStatusText : record.authHelpText)
     }
 
     private var showSparklineRow: Bool {
@@ -228,7 +230,7 @@ struct ProviderSectionView: View {
                 )
             } else if windows.isEmpty && !record.isSignedOut {
                 let statusLine = !record.usageStatusText.isEmpty
-                    ? record.usageStatusText
+                    ? l10n.providerNote(record.usageStatusText)
                     : l10n.noUsageYet(command: record.providerID?.cliCommand ?? record.id)
                 Text(statusLine)
                     .font(PulseStyle.fontCaption)
@@ -279,6 +281,16 @@ struct ProviderSectionView: View {
                             }
                         }
                     }
+
+                    Button(action: onRemove) {
+                        Text(l10n.removeFromList)
+                            .font(PulseStyle.fontCaption)
+                            .underline(isRemoveHovered)
+                            .foregroundColor(isRemoveHovered ? style.accent : style.dim)
+                    }
+                    .buttonStyle(.plain)
+                    .onHover { isRemoveHovered = $0 }
+                    .help(l10n.tipRemoveFromList)
                 }
                 .padding(.top, 2)
                 .transition(.opacity)

@@ -87,6 +87,15 @@ final class TokenPulseAppDelegate: NSObject, NSApplicationDelegate, NSWindowDele
             }
             .store(in: &cancellables)
 
+        Publishers.CombineLatest(viewModel.$installing, viewModel.$hasLoaded)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _, _ in
+                DispatchQueue.main.async {
+                    self?.resizePanelToFit()
+                }
+            }
+            .store(in: &cancellables)
+
         updateStatusBarAppearance()
 
         if CommandLine.arguments.contains("--open") || !UserDefaults.standard.bool(forKey: "TokenPulseLaunchedOnce") {
@@ -253,7 +262,7 @@ final class TokenPulseAppDelegate: NSObject, NSApplicationDelegate, NSWindowDele
         }
 
         if viewModel.activePage == .index {
-            // 1, 2, 3 highlight provider
+            // Number keys highlight a provider
             if let num = Int(chars), num >= 1, num <= viewModel.records.count {
                 viewModel.highlightedIndex = num - 1
                 return true
@@ -527,6 +536,12 @@ enum PreviewRenderer {
         saveSnapshot(name: "panel-update", page: .index)
         vm.settings.latestKnownVersion = ""
 
+        saveSnapshot(name: "add", page: .add)
+        vm.activePage = .add
+        vm.installing = .grok
+        saveSnapshot(name: "add-install", page: .add)
+        saveSnapshot(name: "add-install-pt-br", page: .add, lang: .ptBR)
+
         // Also render a signed-out state preview (1 signed-in + 2 signed-out providers)
         let savedRecords = vm.records
         vm.records = savedRecords.map { rec in
@@ -543,6 +558,28 @@ enum PreviewRenderer {
             return rec
         }
         saveSnapshot(name: "panel-signed-out", page: .index)
+
+        vm.hasLoaded = true
+        vm.records = []
+        saveSnapshot(name: "first-run", page: .index)
+
+        vm.records = savedRecords + [
+            UsageRecord(
+                id: "grok", name: "Grok", ready: true, tierLabel: "SuperGrok", accountName: "user@example.com",
+                limits: [LimitWindow(label: "Weekly", percent: 0.61, resetsAt: PulseFormatting.iso8601Now(now.addingTimeInterval(2 * 86400 + 6 * 3600)))]
+            ),
+            UsageRecord(
+                id: "kimi", name: "Kimi", ready: true,
+                limits: [
+                    LimitWindow(label: "Session", percent: 0.12, resetsAt: PulseFormatting.iso8601Now(now.addingTimeInterval(3600 + 22 * 60))),
+                    LimitWindow(label: "Weekly", percent: 0.38, resetsAt: PulseFormatting.iso8601Now(now.addingTimeInterval(6 * 86400 + 2 * 3600)))
+                ]
+            )
+        ]
+        saveSnapshot(name: "panel-all", page: .index)
+        vm.expandedProviderId = "kimi"
+        saveSnapshot(name: "panel-expanded-pt-br", page: .index, lang: .ptBR)
+        vm.expandedProviderId = nil
         vm.records = savedRecords
     }
 }
